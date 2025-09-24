@@ -10,14 +10,13 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
-@CrossOrigin(origins = "http://localhost:4200") // Autorise Angular
+@CrossOrigin(origins = "http://localhost:4200")
 @RequestMapping("/api/users")
 public class UserController {
     private final UserRepository userRepository;
@@ -51,7 +50,7 @@ public class UserController {
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('ROLE_ADMIN') or #id == principal.id")
     public ResponseEntity<UserResponseDto> updateUser(
-            @PathVariable Long id, 
+            @PathVariable("id") Long id,
             @Valid @RequestBody UserRequestDto userRequest) {
         return userService.updateUser(id, userRequest)
                 .map(ResponseEntity::ok)
@@ -64,7 +63,7 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        String username = authentication.getName(); // récupère le username du token
+        String username = authentication.getName();
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
@@ -79,7 +78,6 @@ public class UserController {
         return ResponseEntity.ok(dto);
     }
 
-
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
@@ -88,6 +86,4 @@ public class UserController {
         }
         return ResponseEntity.notFound().build();
     }
-    }
-
-
+}

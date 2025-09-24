@@ -18,7 +18,6 @@ public class UserRequestDto {
     @NotBlank(message = "Le nom complet est obligatoire")
     private String fullName;
 
-    @NotBlank(message = "Le mot de passe est obligatoire")
     @Size(min = 6, message = "Le mot de passe doit contenir au moins 4 caractères")
     private String password;
 
